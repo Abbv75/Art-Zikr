@@ -1,0 +1,5 @@
+<resources>
+  <string name="app_name">Prières &amp; Zikiri</string>
+  <string name="tile_label">Prochaine Prière</string>
+  <string name="complication_label">Heure de Prière</string>
+</resources>

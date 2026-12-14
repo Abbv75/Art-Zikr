@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.prayerwatch.app.wear-mergeDebugResources-70:/values-v16/values-v16.xml",
+            "map": [
+                {
+                    "source": "/Users/bore/.gradle/caches/9.4.1/transforms/5a329dcdcedf8ad9827dcb7620ce7f88/transformed/appcompat-1.1.0/res/values-v16/values-v16.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "5",
+                        "endColumns": "12",
+                        "endOffsets": "223"
+                    }
+                }
+            ]
+        }
+    ]
+}

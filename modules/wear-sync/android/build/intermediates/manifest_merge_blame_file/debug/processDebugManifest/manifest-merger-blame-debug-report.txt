@@ -1,0 +1,50 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="expo.modules.wearsync" >
+4
+5    <uses-sdk android:minSdkVersion="24" />
+5-->INJECTED
+5-->INJECTED
+6
+7    <application>
+7-->/Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:2:3-15:17
+8        <service
+8-->/Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:3:5-14:15
+9            android:name="expo.modules.wearsync.PhoneWearListenerService"
+9-->/Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:4:7-68
+10            android:exported="true" >
+10-->/Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:5:7-30
+11            <intent-filter>
+11-->/Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:6:7-9:23
+12                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+12-->/Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:7:9-83
+12-->/Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:7:17-80
+13
+14                <data
+14-->/Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:8:9-91
+15                    android:host="*"
+15-->/Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:8:37-53
+16                    android:pathPrefix="/zikr/session"
+16-->/Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:8:54-88
+17                    android:scheme="wear" />
+17-->/Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:8:15-36
+18            </intent-filter>
+19            <intent-filter>
+19-->/Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:10:7-13:23
+20                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+20-->/Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:11:9-79
+20-->/Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:11:17-76
+21
+22                <data
+22-->/Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:8:9-91
+23                    android:host="*"
+23-->/Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:8:37-53
+24                    android:pathPrefix="/zikr/session"
+24-->/Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:8:54-88
+25                    android:scheme="wear" />
+25-->/Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:8:15-36
+26            </intent-filter>
+27        </service>
+28    </application>
+29
+30</manifest>

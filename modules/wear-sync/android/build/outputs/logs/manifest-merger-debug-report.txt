@@ -1,0 +1,44 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:1:1-16:12
+INJECTED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:1:1-16:12
+	package
+		INJECTED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml
+	xmlns:android
+		ADDED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:1:11-69
+application
+ADDED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:2:3-15:17
+service#expo.modules.wearsync.PhoneWearListenerService
+ADDED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:3:5-14:15
+	android:exported
+		ADDED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:5:7-30
+	android:name
+		ADDED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:4:7-68
+intent-filter#action:name:com.google.android.gms.wearable.MESSAGE_RECEIVED+data:host:*+data:pathPrefix:/zikr/session+data:scheme:wear
+ADDED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:6:7-9:23
+action#com.google.android.gms.wearable.MESSAGE_RECEIVED
+ADDED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:7:9-83
+	android:name
+		ADDED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:7:17-80
+data
+ADDED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:8:9-91
+	android:host
+		ADDED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:8:37-53
+	android:scheme
+		ADDED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:8:15-36
+	android:pathPrefix
+		ADDED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:8:54-88
+intent-filter#action:name:com.google.android.gms.wearable.DATA_CHANGED+data:host:*+data:pathPrefix:/zikr/session+data:scheme:wear
+ADDED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:10:7-13:23
+action#com.google.android.gms.wearable.DATA_CHANGED
+ADDED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:11:9-79
+	android:name
+		ADDED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml:11:17-76
+uses-sdk
+INJECTED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml
+INJECTED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /Users/bore/Documents/project/prayer-watch-app/modules/wear-sync/android/src/main/AndroidManifest.xml

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.prayerwatch.app.prayer.PrayerScheduleHelperTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-14T16:18:13.487Z" hostname="MacBook-Pro-de-younouss.local" time="0.024">
+  <properties/>
+  <testcase name="skipsSunriseWhenSelectingAlertablePrayer" classname="com.prayerwatch.app.prayer.PrayerScheduleHelperTest" time="0.014"/>
+  <testcase name="findsNextPrayerBeforeFajrAndMidday" classname="com.prayerwatch.app.prayer.PrayerScheduleHelperTest" time="0.0"/>
+  <testcase name="rollsOverToNextDayFajrAfterIsha" classname="com.prayerwatch.app.prayer.PrayerScheduleHelperTest" time="0.0"/>
+  <testcase name="formatsRemainingDurationConcise" classname="com.prayerwatch.app.prayer.PrayerScheduleHelperTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
