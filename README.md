@@ -4,17 +4,17 @@ Application mobile compagnon (iOS / Android) et montre connectée (Wear OS / wat
 
 ---
 
-## 🏷️ Historique des Versions (Changelog)
+## Historique des Versions (Changelog)
 
 ### **v1.0.0** *(Version Actuelle)*
 
-**📢 Description pour les utilisateurs (Store - Nouveautés de la mise à jour) :**
+**Description pour les utilisateurs (Store - Nouveautés de la mise à jour) :**
 > *Lancement initial de Art Zikr sur smartphone et montre connectée : horaires de prière synchronisés, compteur Zikiri Meter mains libres par tap du doigt, réveil intelligent et widgets de cadran.*
-* 🕌 **Heures de prière & Synchro montre :** Calcul automatique via GPS ou ville avec compte à rebours en direct et synchronisation bidirectionnelle téléphone ↔ montre.
-* 📿 **Zikiri Meter par tap du doigt :** Comptage mains libres grâce aux capteurs de mouvement avec filtre anti-gestes du poignet, slider de sensibilité (1–100 %), cycles personnalisables (33/33/33 par défaut), gestes double/triple tap et remontée des sessions vers le téléphone.
-* ⏰ **Réveil intelligent après la prière :** Détection de sommeil sur la montre et sonnerie configurable (par défaut +20 min après la prière sélectionnée).
-* 📖 **Coran & Jeûne (Android / Wear OS) :** Lecture audio en boucle et alertes de jeûne synchronisées.
-* ⌚ **Widgets & Complications :** Tuiles/complications Wear OS et widgets WatchKit (`accessoryCircular`, `accessoryRectangular`, `accessoryInline`, `accessoryCorner`).
+* **Heures de prière & Synchro montre :** Calcul automatique via GPS ou ville avec compte à rebours en direct et synchronisation bidirectionnelle téléphone <-> montre.
+* **Zikiri Meter par tap du doigt :** Comptage mains libres grâce aux capteurs de mouvement avec filtre anti-gestes du poignet, slider de sensibilité (1-100 %), cycles personnalisables (33/33/33 par défaut), gestes double/triple tap et remontée des sessions vers le téléphone.
+* **Réveil intelligent après la prière :** Détection de sommeil sur la montre et sonnerie configurable (par défaut +20 min après la prière sélectionnée).
+* **Coran & Jeûne (Android / Wear OS) :** Lecture audio en boucle et alertes de jeûne synchronisées.
+* **Widgets & Complications :** Tuiles/complications Wear OS et widgets WatchKit (`accessoryCircular`, `accessoryRectangular`, `accessoryInline`, `accessoryCorner`).
 
 **Détails techniques :**
 * **Application Smartphone (`app/`, `src/`) :** Expo SDK 58 / React Native / TypeScript avec interface glassmorphisme, calendrier Aladhan hors-ligne (`src/services/aladhanApi.ts`, `src/services/storage.ts`), pont montre (`src/services/watchBridge.ts`), lecteur Coran (`src/hooks/useQuranPlayer.ts`) et suivi du jeûne (`src/hooks/useFastingPlan.ts`).
@@ -27,7 +27,7 @@ Application mobile compagnon (iOS / Android) et montre connectée (Wear OS / wat
 
 ---
 
-## 📦 Builds, Versioning & Tests
+## Builds, Versioning & Tests
 
 ### Incrémenter et builder les 2 AAB Android en local (keystore géré par EAS)
 ```bash
