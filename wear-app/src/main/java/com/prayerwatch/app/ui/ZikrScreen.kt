@@ -14,15 +14,19 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.VerticalPager
@@ -30,9 +34,14 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,12 +53,16 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.Text
@@ -59,7 +72,9 @@ import com.prayerwatch.app.ui.theme.BodyFontFamily
 import com.prayerwatch.app.ui.theme.DisplayNumeralFontFamily
 import com.prayerwatch.app.ui.theme.WatchPalette
 import com.prayerwatch.app.zikr.ActiveZikrState
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Composable
 private fun WatchProgressArc(
@@ -319,6 +334,140 @@ private fun SettingsPillRow(
 }
 
 @Composable
+private fun WatchSensitivitySlider(
+  level: Int,
+  onLevelChange: (Int) -> Unit
+) {
+  var trackWidthPx by remember { mutableIntStateOf(1) }
+  val density = LocalDensity.current
+  val fraction = ((level - TapSensitivity.MIN) / (TapSensitivity.MAX - TapSensitivity.MIN).toFloat())
+    .coerceIn(0f, 1f)
+
+  fun levelFromOffsetX(x: Float): Int {
+    val ratio = (x / trackWidthPx.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+    return TapSensitivity.clamp(
+      (TapSensitivity.MIN + ratio * (TapSensitivity.MAX - TapSensitivity.MIN)).roundToInt()
+    )
+  }
+
+  Column(
+    modifier = Modifier
+      .fillMaxWidth(0.92f)
+      .clip(RoundedCornerShape(14.dp))
+      .background(WatchPalette.Surface)
+      .border(1.dp, WatchPalette.BorderSubtle, RoundedCornerShape(14.dp))
+      .padding(horizontal = 10.dp, vertical = 7.dp),
+    verticalArrangement = Arrangement.spacedBy(5.dp)
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically
+    ) {
+      Text(
+        text = "Sensibilité · ${TapSensitivity.labelFor(level)}",
+        color = WatchPalette.TextPrimary,
+        fontFamily = BodyFontFamily,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Medium
+      )
+      Text(
+        text = "$level%",
+        color = WatchPalette.Gold,
+        fontFamily = BodyFontFamily,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold
+      )
+    }
+
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+      Box(
+        modifier = Modifier
+          .size(24.dp)
+          .clip(CircleShape)
+          .background(WatchPalette.SurfaceMuted)
+          .clickable { onLevelChange(TapSensitivity.clamp(level - 5)) },
+        contentAlignment = Alignment.Center
+      ) {
+        Text(
+          text = "−",
+          color = WatchPalette.TextPrimary,
+          fontFamily = BodyFontFamily,
+          fontSize = 13.sp,
+          fontWeight = FontWeight.Bold
+        )
+      }
+
+      Box(
+        modifier = Modifier
+          .weight(1f)
+          .height(26.dp)
+          .onSizeChanged { trackWidthPx = it.width.coerceAtLeast(1) }
+          .pointerInput(Unit) {
+            detectTapGestures { offset ->
+              onLevelChange(levelFromOffsetX(offset.x))
+            }
+          }
+          .pointerInput(Unit) {
+            detectHorizontalDragGestures { change, _ ->
+              change.consume()
+              onLevelChange(levelFromOffsetX(change.position.x))
+            }
+          },
+        contentAlignment = Alignment.CenterStart
+      ) {
+        Box(
+          modifier = Modifier
+            .fillMaxWidth()
+            .height(5.dp)
+            .clip(RoundedCornerShape(50))
+            .background(WatchPalette.SurfaceMuted)
+        ) {
+          Box(
+            modifier = Modifier
+              .fillMaxWidth(fraction)
+              .fillMaxHeight()
+              .clip(RoundedCornerShape(50))
+              .background(WatchPalette.Primary)
+          )
+        }
+        val thumbSizePx = with(density) { 14.dp.toPx() }
+        val maxOffsetPx = (trackWidthPx - thumbSizePx).coerceAtLeast(0f)
+        Box(
+          modifier = Modifier
+            .offset { IntOffset((fraction * maxOffsetPx).roundToInt(), 0) }
+            .size(14.dp)
+            .clip(CircleShape)
+            .background(WatchPalette.Gold)
+            .border(1.5.dp, WatchPalette.Background, CircleShape)
+        )
+      }
+
+      Box(
+        modifier = Modifier
+          .size(24.dp)
+          .clip(CircleShape)
+          .background(WatchPalette.SurfaceMuted)
+          .clickable { onLevelChange(TapSensitivity.clamp(level + 5)) },
+        contentAlignment = Alignment.Center
+      ) {
+        Text(
+          text = "+",
+          color = WatchPalette.TextPrimary,
+          fontFamily = BodyFontFamily,
+          fontSize = 13.sp,
+          fontWeight = FontWeight.Bold
+        )
+      }
+    }
+  }
+}
+
+@Composable
 fun ZikrScreen(
   state: ActiveZikrState,
   isAmbient: Boolean,
@@ -328,12 +477,24 @@ fun ZikrScreen(
   onReset: () -> Unit,
   onTouchTap: () -> Unit,
   onToggleSensor: () -> Unit,
-  onCycleSensitivity: () -> Unit,
+  onSensitivityChanged: (Int) -> Unit,
+  onTestModeChanged: (Boolean) -> Unit,
+  onResetTestCounter: () -> Unit,
   onSelectZikr: (ZikrItem) -> Unit,
   onOpenPrayers: () -> Unit
 ) {
   val pagerState = rememberPagerState(pageCount = { 2 })
   val coroutineScope = rememberCoroutineScope()
+
+  LaunchedEffect(pagerState.currentPage, state.isCompleted) {
+    onTestModeChanged(pagerState.currentPage == 1 && !state.isCompleted)
+  }
+
+  DisposableEffect(Unit) {
+    onDispose {
+      onTestModeChanged(false)
+    }
+  }
 
   BackHandler {
     when {
@@ -386,7 +547,7 @@ fun ZikrScreen(
           fontWeight = FontWeight.Medium,
           textAlign = TextAlign.Center
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(10.dp))
         Box(
           modifier = Modifier
             .height(34.dp)
@@ -404,6 +565,13 @@ fun ZikrScreen(
             fontWeight = FontWeight.Bold
           )
         }
+        Spacer(modifier = Modifier.height(5.dp))
+        Text(
+          text = "Double-tap pour valider",
+          color = WatchPalette.TextSecondary,
+          fontFamily = BodyFontFamily,
+          fontSize = 9.5.sp
+        )
       }
     }
     return
@@ -556,7 +724,7 @@ fun ZikrScreen(
                 text = if (state.sessionActive || state.totalCount > 0) {
                   "${state.count} / ${state.target}  •  Total ${state.totalCount}"
                 } else {
-                  "Touchez pour compter"
+                  "Touchez ou triple-tap"
                 },
                 color = if (state.sessionActive) WatchPalette.TextSecondary else WatchPalette.PrimarySoft,
                 fontFamily = BodyFontFamily,
@@ -621,40 +789,84 @@ fun ZikrScreen(
         }
       }
     } else {
-      // Page 1 (scrolled down): Finger sensor & sensitivity settings
+      // Page 1 (scrolled down): Finger sensor slider & live tap tester
+      var flashTest by remember { mutableStateOf(false) }
+      LaunchedEffect(state.lastTestTapAt) {
+        if (state.lastTestTapAt > 0L) {
+          flashTest = true
+          delay(650L)
+          flashTest = false
+        }
+      }
+
       Column(
         modifier = Modifier
           .fillMaxSize()
-          .padding(horizontal = 18.dp, vertical = 26.dp),
+          .padding(horizontal = 16.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
       ) {
-        Text(
-          text = "Réglages Zikiri",
-          color = WatchPalette.Gold,
-          fontFamily = BodyFontFamily,
-          fontSize = 12.sp,
-          fontWeight = FontWeight.Bold
-        )
-        Spacer(modifier = Modifier.height(10.dp))
         SettingsPillRow(
           title = "Tap du doigt",
           value = if (state.sensorEnabled) "ON" else "OFF",
           highlighted = state.sensorEnabled,
           onClick = onToggleSensor
         )
-        Spacer(modifier = Modifier.height(7.dp))
-        SettingsPillRow(
-          title = "Sensibilité",
-          value = when (state.sensitivity) {
-            TapSensitivity.LOW -> "Ferme"
-            TapSensitivity.MEDIUM -> "Normale"
-            TapSensitivity.HIGH -> "Légère"
-          },
-          highlighted = false,
-          onClick = onCycleSensitivity
+        Spacer(modifier = Modifier.height(6.dp))
+        WatchSensitivitySlider(
+          level = state.sensitivity,
+          onLevelChange = onSensitivityChanged
         )
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(6.dp))
+        Row(
+          modifier = Modifier
+            .fillMaxWidth(0.92f)
+            .clip(RoundedCornerShape(12.dp))
+            .background(
+              when {
+                !state.sensorEnabled -> WatchPalette.Surface
+                flashTest -> WatchPalette.Primary.copy(alpha = 0.24f)
+                else -> WatchPalette.SurfaceActive
+              }
+            )
+            .border(
+              width = 1.dp,
+              color = when {
+                !state.sensorEnabled -> WatchPalette.BorderSubtle
+                flashTest -> WatchPalette.PrimarySoft
+                else -> WatchPalette.Primary.copy(alpha = 0.35f)
+              },
+              shape = RoundedCornerShape(12.dp)
+            )
+            .clickable(onClick = onResetTestCounter)
+            .padding(horizontal = 12.dp, vertical = 7.dp),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically
+        ) {
+          Text(
+            text = when {
+              !state.sensorEnabled -> "Capteur désactivé"
+              flashTest -> "Tap détecté !"
+              else -> "Test · Tapez des doigts"
+            },
+            color = when {
+              !state.sensorEnabled -> WatchPalette.TextSecondary
+              flashTest -> WatchPalette.PrimarySoft
+              else -> WatchPalette.TextPrimary
+            },
+            fontFamily = BodyFontFamily,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold
+          )
+          Text(
+            text = if (state.sensorEnabled) "${state.testTapCount}" else "--",
+            color = if (flashTest) WatchPalette.PrimarySoft else WatchPalette.Gold,
+            fontFamily = BodyFontFamily,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold
+          )
+        }
+        Spacer(modifier = Modifier.height(7.dp))
         Row(
           horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)
         ) {
@@ -664,7 +876,7 @@ fun ZikrScreen(
               .background(WatchPalette.Surface)
               .border(1.dp, WatchPalette.BorderSubtle, RoundedCornerShape(50))
               .clickable { coroutineScope.launch { pagerState.animateScrollToPage(0) } }
-              .padding(horizontal = 12.dp, vertical = 6.dp)
+              .padding(horizontal = 12.dp, vertical = 5.dp)
           ) {
             Text(
               text = "Compteur",
@@ -680,7 +892,7 @@ fun ZikrScreen(
               .background(WatchPalette.Surface)
               .border(1.dp, WatchPalette.BorderSubtle, RoundedCornerShape(50))
               .clickable(onClick = onOpenPrayers)
-              .padding(horizontal = 12.dp, vertical = 6.dp)
+              .padding(horizontal = 12.dp, vertical = 5.dp)
           ) {
             Text(
               text = "Prières",

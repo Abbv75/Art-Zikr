@@ -6,23 +6,18 @@ import { SlidersHorizontal } from 'lucide-react-native';
 import { AmbientGlassBackdrop } from '@/src/components/AmbientGlassBackdrop';
 import { AppHeader } from '@/src/components/AppHeader';
 import { LiquidGlassSurface } from '@/src/components/LiquidGlassSurface';
+import { SensitivitySlider } from '@/src/components/SensitivitySlider';
 import { usePrayerWatch } from '@/src/context/PrayerWatchContext';
 import { MobileFonts, MobilePalette } from '@/src/theme/tokens';
 import {
   ALADHAN_METHODS,
   AlertablePrayerName,
   PrayerSettings,
-  TapSensitivity,
 } from '@/src/types/prayer';
 
 const REMINDER_OPTIONS = [0, 5, 10, 15] as const;
 const SLEEP_DELAY_OPTIONS = [1, 10, 15, 20, 30] as const;
 const ALERTABLE_PRAYERS: AlertablePrayerName[] = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-const SENSITIVITY_OPTIONS: Array<{ value: TapSensitivity; label: string }> = [
-  { value: 'low', label: 'Ferme' },
-  { value: 'medium', label: 'Normale' },
-  { value: 'high', label: 'Légère' },
-];
 
 export default function SettingsScreen() {
   const { settings, updateSettings, isSyncing } = usePrayerWatch();
@@ -252,7 +247,7 @@ export default function SettingsScreen() {
           </LiquidGlassSurface>
         </View>
 
-        {/* Tap Sensitivity */}
+        {/* Tap Sensitivity Slider */}
         <View style={styles.sectionBlock}>
           <Text style={styles.sectionTitle}>Sensibilité capteur Tap du doigt</Text>
           <LiquidGlassSurface
@@ -261,23 +256,13 @@ export default function SettingsScreen() {
             borderRadius={18}
             intensity={28}
             contentStyle={styles.cardContent}>
-            <View style={styles.row}>
-              {SENSITIVITY_OPTIONS.map((opt) => {
-                const active = settings.tapSensitivity === opt.value;
-                return (
-                  <Pressable
-                    key={opt.value}
-                    style={[styles.chip, active && styles.chipActive]}
-                    onPress={() =>
-                      updateSettings({ ...settings, tapSensitivity: opt.value }, false)
-                    }>
-                    <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                      {opt.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <SensitivitySlider
+              value={settings.tapSensitivity}
+              onCommit={(level) => updateSettings({ ...settings, tapSensitivity: level }, false)}
+            />
+            <Text style={styles.helperText}>
+              Ajustez le seuil puis testez-le en direct dans Zikiri → Réglages sur la montre.
+            </Text>
           </LiquidGlassSurface>
         </View>
         </ScrollView>

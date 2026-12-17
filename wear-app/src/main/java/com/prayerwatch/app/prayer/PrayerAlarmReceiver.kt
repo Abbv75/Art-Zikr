@@ -70,12 +70,18 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
 
     HapticFeedbackHelper.vibratePrayerAlert(context, isReminder)
 
-    PrayerAlarmScheduler.scheduleUpcoming(context, System.currentTimeMillis() + 60_000L)
-    TileService.getUpdater(context).requestUpdate(PrayerTileService::class.java)
-    ComplicationDataSourceUpdateRequester.create(
-      context,
-      ComponentName(context, PrayerComplicationService::class.java)
-    ).requestUpdateAll()
+    PrayerAlarmScheduler.scheduleUpcoming(context.applicationContext, System.currentTimeMillis() + 60_000L)
+    try {
+      TileService.getUpdater(context.applicationContext).requestUpdate(PrayerTileService::class.java)
+    } catch (_: Exception) {
+    }
+    try {
+      ComplicationDataSourceUpdateRequester.create(
+        context.applicationContext,
+        ComponentName(context.applicationContext, PrayerComplicationService::class.java)
+      ).requestUpdateAll()
+    } catch (_: Exception) {
+    }
   }
 
   private fun ensureChannel(context: Context) {

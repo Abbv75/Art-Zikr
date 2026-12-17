@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   DEFAULT_PRAYER_SETTINGS,
   DEFAULT_ZIKR_ITEMS,
+  normalizeTapSensitivity,
   PrayerDaySchedule,
   PrayerSettings,
   ZikrItem,
@@ -20,7 +21,11 @@ export async function loadSettings(): Promise<PrayerSettings> {
   const raw = await AsyncStorage.getItem(KEYS.SETTINGS);
   if (!raw) return DEFAULT_PRAYER_SETTINGS;
   try {
-    return { ...DEFAULT_PRAYER_SETTINGS, ...JSON.parse(raw) };
+    const merged = { ...DEFAULT_PRAYER_SETTINGS, ...JSON.parse(raw) };
+    return {
+      ...merged,
+      tapSensitivity: normalizeTapSensitivity(merged.tapSensitivity),
+    };
   } catch {
     return DEFAULT_PRAYER_SETTINGS;
   }

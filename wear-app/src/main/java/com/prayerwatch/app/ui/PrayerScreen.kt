@@ -48,20 +48,6 @@ import com.prayerwatch.app.ui.theme.WatchPalette
 import kotlinx.coroutines.launch
 
 @Composable
-private fun SmallCrescentIcon(modifier: Modifier = Modifier) {
-  Canvas(modifier = modifier.size(15.dp)) {
-    val r = size.minDimension / 2f
-    val center = Offset(size.width / 2f, size.height / 2f)
-    drawCircle(color = WatchPalette.Gold, radius = r, center = center)
-    drawCircle(
-      color = WatchPalette.Background,
-      radius = r * 0.80f,
-      center = Offset(center.x + r * 0.36f, center.y - r * 0.18f)
-    )
-  }
-}
-
-@Composable
 private fun HomeChevronHint(tint: Color, modifier: Modifier = Modifier) {
   Canvas(modifier = modifier.size(width = 14.dp, height = 7.dp)) {
     val path = Path().apply {
@@ -80,7 +66,8 @@ private fun HomeChevronHint(tint: Color, modifier: Modifier = Modifier) {
 @Composable
 fun PrayerScreen(
   payload: PrayerSchedulePayload?,
-  onOpenZikr: () -> Unit
+  onOpenZikr: () -> Unit,
+  onOpenCoran: () -> Unit
 ) {
   val today = PrayerScheduleHelper.findDaySchedule(payload)
   val next = payload?.let { PrayerScheduleHelper.findNextPrayer(it.days) }
@@ -100,105 +87,103 @@ fun PrayerScreen(
       .wearRotaryVerticalPager(pagerState = pagerState, nestedListState = listState)
   ) { page ->
     if (page == 0) {
-      // Page 0: Next prayer summary, time, countdown, and Zikiri Meter CTA
-      Column(
+      // Page 0: Compact centered next prayer time + side-by-side Zikiri & Coran CTAs
+      Box(
         modifier = Modifier
           .fillMaxSize()
-          .padding(top = 28.dp, bottom = 12.dp, start = 18.dp, end = 18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
+          .padding(top = 24.dp, bottom = 10.dp, start = 14.dp, end = 14.dp)
       ) {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(5.dp)
+        Column(
+          modifier = Modifier
+            .align(Alignment.Center)
+            .fillMaxWidth(),
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-          SmallCrescentIcon()
-          Text(
-            text = payload?.locationLabel ?: "En attente de synchro",
-            color = WatchPalette.TextSecondary,
-            fontFamily = BodyFontFamily,
-            fontSize = 11.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center
-          )
-        }
-
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-          if (next != null) {
-            Text(
-              text = next.entry.name,
-              color = WatchPalette.Primary,
-              fontFamily = BodyFontFamily,
-              fontSize = 15.sp,
-              fontWeight = FontWeight.Bold
-            )
-            Text(
-              text = next.entry.timeLabel,
-              style = TextStyle(
-                fontFamily = DisplayNumeralFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 40.sp,
-                lineHeight = 42.sp,
-                fontFeatureSettings = "tnum"
-              ),
-              color = WatchPalette.TextPrimary
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Box(
-              modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .background(WatchPalette.SurfaceActive)
-                .border(1.dp, WatchPalette.Primary.copy(alpha = 0.35f), RoundedCornerShape(50))
-                .padding(horizontal = 11.dp, vertical = 3.dp)
-            ) {
+          Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            if (next != null) {
               Text(
-                text = "Dans ${PrayerScheduleHelper.formatRemainingShort(next.remainingMs)}",
-                color = WatchPalette.PrimarySoft,
+                text = next.entry.name,
+                color = WatchPalette.Primary,
                 fontFamily = BodyFontFamily,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold
+              )
+              Text(
+                text = next.entry.timeLabel,
+                style = TextStyle(
+                  fontFamily = DisplayNumeralFontFamily,
+                  fontWeight = FontWeight.Bold,
+                  fontSize = 42.sp,
+                  lineHeight = 44.sp,
+                  fontFeatureSettings = "tnum"
+                ),
+                color = WatchPalette.TextPrimary
+              )
+            } else {
+              Text(
+                text = "Synchronisez depuis\nl'app téléphone",
+                color = WatchPalette.TextPrimary,
+                fontFamily = BodyFontFamily,
+                fontSize = 13.sp,
+                textAlign = TextAlign.Center
               )
             }
-          } else {
-            Text(
-              text = "Synchronisez depuis\nl'app téléphone",
-              color = WatchPalette.TextPrimary,
-              fontFamily = BodyFontFamily,
-              fontSize = 13.sp,
-              textAlign = TextAlign.Center
-            )
+          }
+
+          Row(
+            modifier = Modifier.fillMaxWidth(0.84f),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+          ) {
+            Box(
+              modifier = Modifier
+                .weight(1f)
+                .height(34.dp)
+                .clip(RoundedCornerShape(50))
+                .background(WatchPalette.Primary)
+                .clickable(onClick = onOpenZikr),
+              contentAlignment = Alignment.Center
+            ) {
+              Text(
+                text = "✦ Zikiri",
+                color = WatchPalette.Background,
+                fontFamily = BodyFontFamily,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1
+              )
+            }
+
+            Box(
+              modifier = Modifier
+                .weight(1f)
+                .height(34.dp)
+                .clip(RoundedCornerShape(50))
+                .background(WatchPalette.Surface)
+                .border(1.dp, WatchPalette.Gold.copy(alpha = 0.55f), RoundedCornerShape(50))
+                .clickable(onClick = onOpenCoran),
+              contentAlignment = Alignment.Center
+            ) {
+              Text(
+                text = "☾ Coran",
+                color = WatchPalette.Gold,
+                fontFamily = BodyFontFamily,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1
+              )
+            }
           }
         }
 
-        Column(
-          horizontalAlignment = Alignment.CenterHorizontally,
-          verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-          Box(
-            modifier = Modifier
-              .fillMaxWidth(0.84f)
-              .height(36.dp)
-              .clip(RoundedCornerShape(50))
-              .background(WatchPalette.Primary)
-              .clickable(onClick = onOpenZikr),
-            contentAlignment = Alignment.Center
-          ) {
-            Text(
-              text = "✦  Zikiri Meter",
-              color = WatchPalette.Background,
-              fontFamily = BodyFontFamily,
-              fontSize = 13.sp,
-              fontWeight = FontWeight.Bold
-            )
-          }
-          HomeChevronHint(
-            tint = WatchPalette.TextSecondary.copy(alpha = 0.65f),
-            modifier = Modifier.clickable {
+        HomeChevronHint(
+          tint = WatchPalette.TextSecondary.copy(alpha = 0.65f),
+          modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .clickable {
               coroutineScope.launch { pagerState.animateScrollToPage(1) }
             }
-          )
-        }
+        )
       }
     } else {
       // Page 1 (scrolled down): Today's full prayer schedule

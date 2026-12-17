@@ -15,7 +15,25 @@ export interface PrayerDaySchedule {
 }
 
 export type LocationMode = 'gps' | 'city';
-export type TapSensitivity = 'low' | 'medium' | 'high';
+/** Continuous IMU tap sensitivity level from 1 (very firm) to 100 (very light) */
+export type TapSensitivityLevel = number;
+
+export function normalizeTapSensitivity(value: unknown, fallback = 60): number {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return Math.min(100, Math.max(1, Math.round(value)));
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim().toLowerCase();
+    if (trimmed === 'low') return 25;
+    if (trimmed === 'medium') return 60;
+    if (trimmed === 'high') return 90;
+    const parsed = Number(trimmed);
+    if (Number.isFinite(parsed)) {
+      return Math.min(100, Math.max(1, Math.round(parsed)));
+    }
+  }
+  return fallback;
+}
 
 export type AlertablePrayerName = 'Fajr' | 'Dhuhr' | 'Asr' | 'Maghrib' | 'Isha';
 
@@ -31,8 +49,8 @@ export interface PrayerSettings {
   school: 0 | 1;
   /** Reminder minutes before each prayer (0 = disabled, 5/10/15 etc.) */
   reminderMinutesBefore: number;
-  /** Sensitivity preset for IMU finger-tap detection on the watch */
-  tapSensitivity: TapSensitivity;
+  /** Continuous sensitivity level (1..100) for IMU finger-tap detection on the watch */
+  tapSensitivity: TapSensitivityLevel;
   /** Whether the watch detects if user is still asleep after prayer and rings an alarm */
   sleepWakeEnabled: boolean;
   /** Delay in minutes after prayer time before checking sleep and ringing (default 20) */
@@ -74,7 +92,7 @@ export interface WatchPrayerPayload {
 
 export interface WatchZikrConfigPayload {
   updatedAt: number;
-  tapSensitivity: TapSensitivity;
+  tapSensitivity: TapSensitivityLevel;
   items: ZikrItem[];
 }
 
@@ -93,7 +111,7 @@ export const DEFAULT_PRAYER_SETTINGS: PrayerSettings = {
   methodId: 12,
   school: 0,
   reminderMinutesBefore: 10,
-  tapSensitivity: 'medium',
+  tapSensitivity: 60,
   sleepWakeEnabled: true,
   sleepWakeDelayMinutes: 20,
   sleepWakePrayers: ['Fajr'],

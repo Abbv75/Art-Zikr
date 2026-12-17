@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@bacons/apple-targets": "^5.0.0",
     "@expo-google-fonts/fraunces": "^0.4.3",
     "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -41,7 +42,24 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "test": "jest"
+    "test": "jest",
+    "check": "tsc --noEmit && jest",
+    "build:apk": "node ./scripts/bump-version.js && cd android && ./gradlew :app:assembleRelease",
+    "build:aab": "node ./scripts/bump-version.js && cd android && ./gradlew :app:bundleRelease",
+    "build:apk:no-update": "cd android && ./gradlew :app:assembleRelease",
+    "build:aab:no-update": "cd android && ./gradlew :app:bundleRelease",
+    "build:watch:apk": "node ./scripts/bump-version.js && cd android && ./gradlew :wear:assembleRelease",
+    "build:watch:aab": "node ./scripts/bump-version.js && cd android && ./gradlew :wear:bundleRelease",
+    "build:watch:apk:no-update": "cd android && ./gradlew :wear:assembleRelease",
+    "build:watch:aab:no-update": "cd android && ./gradlew :wear:bundleRelease",
+    "build:aabs": "node ./scripts/bump-version.js && cd android && ./gradlew :app:bundleRelease :wear:bundleRelease",
+    "build:aabs:no-update": "cd android && ./gradlew :app:bundleRelease :wear:bundleRelease",
+    "build:all": "node ./scripts/bump-version.js && cd android && ./gradlew :app:assembleRelease :app:bundleRelease :wear:assembleRelease :wear:bundleRelease",
+    "build:all:no-update": "cd android && ./gradlew :app:assembleRelease :app:bundleRelease :wear:assembleRelease :wear:bundleRelease",
+    "build:eas:prod": "eas build --platform android --profile production",
+    "ios:prebuild": "expo prebuild -p ios",
+    "ios:sim": "expo run:ios",
+    "build:ios:eas": "eas build --platform ios --profile production"
   },
   "private": true
 }

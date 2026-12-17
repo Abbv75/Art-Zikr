@@ -1,16 +1,29 @@
 package com.prayerwatch.app.data
 
-enum class TapSensitivity {
-  LOW,
-  MEDIUM,
-  HIGH;
+object TapSensitivity {
+  const val MIN = 1
+  const val MAX = 100
+  const val LOW = 25
+  const val MEDIUM = 60
+  const val HIGH = 90
 
-  companion object {
-    fun fromWire(value: String?): TapSensitivity = when (value?.lowercase()) {
+  fun clamp(level: Int): Int = level.coerceIn(MIN, MAX)
+
+  fun fromWireAny(raw: Any?): Int = when (raw) {
+    is Number -> clamp(raw.toInt())
+    is String -> when (raw.trim().lowercase()) {
       "low" -> LOW
+      "medium" -> MEDIUM
       "high" -> HIGH
-      else -> MEDIUM
+      else -> clamp(raw.trim().toIntOrNull() ?: MEDIUM)
     }
+    else -> MEDIUM
+  }
+
+  fun labelFor(level: Int): String = when {
+    level < 35 -> "Ferme"
+    level < 75 -> "Équilibrée"
+    else -> "Légère"
   }
 }
 
@@ -67,7 +80,7 @@ data class ZikrItem(
 
 data class ZikrConfigPayload(
   val updatedAt: Long,
-  val tapSensitivity: TapSensitivity,
+  val tapSensitivity: Int,
   val items: List<ZikrItem>
 )
 

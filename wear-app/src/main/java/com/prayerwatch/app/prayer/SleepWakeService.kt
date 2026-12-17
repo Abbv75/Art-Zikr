@@ -55,6 +55,11 @@ class SleepWakeService : Service() {
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    // Satisfy startForegroundService() contract synchronously before async/early exits
+    try {
+      startForeground(MONITOR_NOTIFICATION_ID, buildMonitorNotification("Vérification éveil…"))
+    } catch (_: Exception) {
+    }
     when (intent?.action) {
       ACTION_CAPTURE_BASELINE -> {
         val prayerEpochMs = intent.getLongExtra(EXTRA_PRAYER_EPOCH_MS, System.currentTimeMillis())
@@ -91,13 +96,15 @@ class SleepWakeService : Service() {
   private fun startSleepEvaluation(prayerName: String, prayerTime: String, prayerEpochMs: Long) {
     if (_alarmState.value.ringing) return
 
+    startForeground(MONITOR_NOTIFICATION_ID, buildMonitorNotification("Vérification éveil ($prayerName)…"))
+
     val lastAwake = WatchStorage.getLastAwakeAt(this)
     if (prayerEpochMs > 0L && lastAwake >= prayerEpochMs) {
+      stopForeground(STOP_FOREGROUND_REMOVE)
       stopSelf()
       return
     }
 
-    startForeground(MONITOR_NOTIFICATION_ID, buildMonitorNotification("Vérification éveil ($prayerName)…"))
     acquireWakeLock(150_000L)
 
     evaluationJob?.cancel()
@@ -366,7 +373,10 @@ class SleepWakeService : Service() {
         action = ACTION_CAPTURE_BASELINE
         putExtra(EXTRA_PRAYER_EPOCH_MS, prayerEpochMs)
       }
-      ContextCompat.startForegroundService(context, intent)
+      try {
+        ContextCompat.startForegroundService(context, intent)
+      } catch (_: Exception) {
+      }
     }
 
     fun evaluateSleep(context: Context, prayerName: String, prayerTime: String, prayerEpochMs: Long) {
@@ -376,14 +386,20 @@ class SleepWakeService : Service() {
         putExtra(EXTRA_PRAYER_TIME, prayerTime)
         putExtra(EXTRA_PRAYER_EPOCH_MS, prayerEpochMs)
       }
-      ContextCompat.startForegroundService(context, intent)
+      try {
+        ContextCompat.startForegroundService(context, intent)
+      } catch (_: Exception) {
+      }
     }
 
     fun dismissAlarm(context: Context) {
       val intent = Intent(context, SleepWakeService::class.java).apply {
         action = ACTION_DISMISS_ALARM
       }
-      context.startService(intent)
+      try {
+        context.startService(intent)
+      } catch (_: Exception) {
+      }
     }
   }
 }

@@ -9,6 +9,7 @@ object WatchStorage {
   private const val KEY_PRAYER_JSON = "prayer_payload_json"
   private const val KEY_ZIKR_CONFIG_JSON = "zikr_config_json"
   private const val KEY_SENSITIVITY_OVERRIDE = "sensitivity_override"
+  private const val KEY_SENSITIVITY_LEVEL_OVERRIDE = "sensitivity_level_override"
   private const val KEY_PENDING_SESSIONS = "pending_zikr_sessions"
   private const val KEY_SLEEP_BASELINE_STEPS = "sleep_baseline_steps"
   private const val KEY_SLEEP_BASELINE_PRAYER_MS = "sleep_baseline_prayer_ms"
@@ -79,17 +80,26 @@ object WatchStorage {
       .edit()
       .putString(KEY_ZIKR_CONFIG_JSON, json)
       .remove(KEY_SENSITIVITY_OVERRIDE)
+      .remove(KEY_SENSITIVITY_LEVEL_OVERRIDE)
       .apply()
+  }
+
+  private fun readSensitivityOverride(prefs: android.content.SharedPreferences): Int? {
+    if (prefs.contains(KEY_SENSITIVITY_LEVEL_OVERRIDE)) {
+      return TapSensitivity.clamp(prefs.getInt(KEY_SENSITIVITY_LEVEL_OVERRIDE, TapSensitivity.MEDIUM))
+    }
+    val legacy = prefs.getString(KEY_SENSITIVITY_OVERRIDE, null) ?: return null
+    return TapSensitivity.fromWireAny(legacy)
   }
 
   fun loadZikrConfig(context: Context): ZikrConfigPayload {
     val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    val override = prefs.getString(KEY_SENSITIVITY_OVERRIDE, null)
+    val overrideLevel = readSensitivityOverride(prefs)
     val raw = prefs.getString(KEY_ZIKR_CONFIG_JSON, null)
     if (raw == null) {
       return ZikrConfigPayload(
         updatedAt = 0L,
-        tapSensitivity = TapSensitivity.fromWire(override),
+        tapSensitivity = overrideLevel ?: TapSensitivity.MEDIUM,
         items = defaultZikrItems
       )
     }
@@ -106,21 +116,21 @@ object WatchStorage {
         )
       }.ifEmpty { defaultZikrItems }
 
-      val sensitivityWire = override ?: root.optString("tapSensitivity", "medium")
+      val syncedLevel = TapSensitivity.fromWireAny(root.opt("tapSensitivity"))
       ZikrConfigPayload(
         updatedAt = root.optLong("updatedAt", 0L),
-        tapSensitivity = TapSensitivity.fromWire(sensitivityWire),
+        tapSensitivity = overrideLevel ?: syncedLevel,
         items = items
       )
     } catch (_: Exception) {
-      ZikrConfigPayload(0L, TapSensitivity.fromWire(override), defaultZikrItems)
+      ZikrConfigPayload(0L, overrideLevel ?: TapSensitivity.MEDIUM, defaultZikrItems)
     }
   }
 
-  fun saveSensitivityOverride(context: Context, sensitivity: TapSensitivity) {
+  fun saveSensitivityOverride(context: Context, sensitivityLevel: Int) {
     context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
       .edit()
-      .putString(KEY_SENSITIVITY_OVERRIDE, sensitivity.name.lowercase())
+      .putInt(KEY_SENSITIVITY_LEVEL_OVERRIDE, TapSensitivity.clamp(sensitivityLevel))
       .apply()
   }
 

@@ -12,8 +12,8 @@ android {
     applicationId 'com.prayerwatch.app'
     minSdk 30
     targetSdk 34
-    versionCode 1
-    versionName '1.0.0'
+    versionCode 100002
+    versionName "1.0.0"
   }
 
   signingConfigs {
@@ -23,6 +23,21 @@ android {
       keyAlias 'androiddebugkey'
       keyPassword 'android'
     }
+    release {
+      def credsFile = rootProject.file('../credentials.json')
+      if (project.hasProperty('MYAPP_RELEASE_STORE_FILE')) {
+        storeFile rootProject.file(MYAPP_RELEASE_STORE_FILE)
+        storePassword MYAPP_RELEASE_STORE_PASSWORD
+        keyAlias MYAPP_RELEASE_KEY_ALIAS
+        keyPassword MYAPP_RELEASE_KEY_PASSWORD
+      } else if (credsFile.exists()) {
+        def creds = new groovy.json.JsonSlurper().parse(credsFile)
+        storeFile rootProject.file('../' + creds.android.keystore.keystorePath)
+        storePassword creds.android.keystore.keystorePassword
+        keyAlias creds.android.keystore.keyAlias
+        keyPassword creds.android.keystore.keyPassword
+      }
+    }
   }
 
   buildTypes {
@@ -30,7 +45,7 @@ android {
       signingConfig signingConfigs.debug
     }
     release {
-      signingConfig signingConfigs.debug
+      signingConfig signingConfigs.release.storeFile != null ? signingConfigs.release : signingConfigs.debug
       minifyEnabled true
       proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
     }
@@ -75,6 +90,10 @@ dependencies {
   implementation 'com.google.android.gms:play-services-wearable:18.2.0'
   implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0'
   implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.9.0'
+
+  // Media3 ExoPlayer & MediaSession for standalone Quran loop playback
+  implementation 'androidx.media3:media3-exoplayer:1.5.1'
+  implementation 'androidx.media3:media3-session:1.5.1'
 
   // Unit tests
   testImplementation 'junit:junit:4.13.2'

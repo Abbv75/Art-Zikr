@@ -65,11 +65,14 @@ const gradleFiles = [
 
 for (const gradlePath of gradleFiles) {
   if (!fs.existsSync(gradlePath)) continue;
+  const isWear = gradlePath.includes('wear-app');
+  // Google Play requires distinct versionCodes for Phone and Wear OS AABs on the same listing.
+  const targetVersionCode = isWear ? 100000 + nextVersionCode : nextVersionCode;
   let gradleContent = fs.readFileSync(gradlePath, 'utf8');
-  gradleContent = gradleContent.replace(/versionCode\s+\d+/, `versionCode ${nextVersionCode}`);
+  gradleContent = gradleContent.replace(/versionCode\s+\d+/, `versionCode ${targetVersionCode}`);
   gradleContent = gradleContent.replace(/versionName\s+["'][^"']+["']/, `versionName "${currentVersionName}"`);
   fs.writeFileSync(gradlePath, gradleContent);
-  console.log(`${path.relative(path.resolve(__dirname, '..'), gradlePath)} updated successfully.`);
+  console.log(`${path.relative(path.resolve(__dirname, '..'), gradlePath)} updated successfully (versionCode ${targetVersionCode}).`);
 }
 
 // 3. Update package.json version if needed

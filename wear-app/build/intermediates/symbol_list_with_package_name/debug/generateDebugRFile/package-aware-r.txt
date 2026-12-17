@@ -1,7 +1,0 @@
-com.prayerwatch.app
-drawable ic_prayer
-font fraunces_semibold
-font plus_jakarta_sans
-string app_name
-string complication_label
-string tile_label
